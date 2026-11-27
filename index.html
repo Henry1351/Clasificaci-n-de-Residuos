@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clasificación de Residuos · Recurso Multimedia Educativo</title>
+
+  <!-- Tipografía juvenil, moderna y de alta legibilidad -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para diseño responsivo y utilidades -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Nunito"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            surface: '#F4F7F6',
+            ink: '#1E293B',
+            muted: '#475569',
+            borderline: '#E2E8F0',
+            organic: {
+              DEFAULT: '#10B981',
+              dark: '#047857',
+              soft: '#ECFDF5',
+              border: '#A7F3D0',
+            },
+            recyclable: {
+              DEFAULT: '#0284C7',
+              dark: '#0369A1',
+              soft: '#F0F9FF',
+              border: '#BAE6FD',
+            },
+            nonrecyclable: {
+              DEFAULT: '#D97706',
+              dark: '#B45309',
+              soft: '#FFFBEB',
+              border: '#FDE68A',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       ESTILOS BASE, ANIMACIONES Y GARANTÍA DE COMPATIBILIDAD VISUAL
+       ===================================================================== */
+    :root {
+      --bg-surface: #F4F7F6;
+      --bg-card: #FFFFFF;
+      --border-card: #E2E8F0;
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Nunito', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Transición suave entre las 3 pantallas */
+    .screen-panel {
+      display: none;
+      animation: screenFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .screen-panel.active {
+      display: block;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Escenario interactivo de la Pantalla 2 (Ejemplo guiado) */
+    .animation-stage {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #EFF6F3 100%);
+      border: 2px solid #E2E8F0;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    @media (min-width: 640px) {
+      .animation-stage {
+        height: 280px;
+      }
+    }
+
+    /* Cuadrícula sutil de fondo en el escenario */
+    .stage-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Línea guía punteada curva entre el origen y el contenedor */
+    .stage-trajectory {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Elemento animado: Cáscara de banano con soporte de clip-path (máscara) */
+    .banana-actor {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      top: 0;
+      left: 0;
+      transform-origin: center center;
+      will-change: transform, clip-path;
+      z-index: 20;
+      filter: drop-shadow(0 8px 12px rgba(30, 41, 59, 0.14));
+    }
+
+    @media (min-width: 640px) {
+      .banana-actor {
+        width: 112px;
+        height: 112px;
+      }
+    }
+
+    /* Línea luminosa que visualiza el borde de la máscara al descubrir el dibujo */
+    .mask-scanline {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, transparent, #10B981, transparent);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 25;
+    }
+
+    /* Contenedor destino en el escenario */
+    .bin-target {
+      position: absolute;
+      width: 110px;
+      height: 138px;
+      top: 50%;
+      right: 6%;
+      transform: translateY(-46%);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      z-index: 15;
+    }
+
+    @media (min-width: 640px) {
+      .bin-target {
+        width: 128px;
+        height: 156px;
+        right: 10%;
+      }
+    }
+
+    .bin-target.highlighted {
+      transform: translateY(-48%) scale(1.07);
+      filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.45));
+    }
+
+    /* Insignia celebratoria al llegar la cáscara al contenedor */
+    .arrival-badge {
+      opacity: 0;
+      transform: translateY(8px) scale(0.92);
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .arrival-badge.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Botones táctiles de opciones en Pantalla 3 (altura >= 54px, amplio espaciado) */
+    .option-btn {
+      min-height: 58px;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: #0284C7;
+      background-color: #F8FAFC;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Animación de entrada para la tarjeta de retroalimentación */
+    .feedback-appear {
+      animation: feedbackPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes feedbackPop {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface text-ink antialiased selection:bg-sky-200 selection:text-ink">
+
+  <!-- =====================================================================
+       DEFINICIONES SVG REUTILIZABLES (GRADIENTES E ICONOS VECTORIALES)
+       ===================================================================== -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <!-- Gradientes Cáscara de Banano -->
+      <linearGradient id="bananaOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDE047" />
+        <stop offset="55%" stop-color="#FACC15" />
+        <stop offset="100%" stop-color="#EAB308" />
+      </linearGradient>
+      <linearGradient id="bananaInner" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FEF9C3" />
+        <stop offset="100%" stop-color="#FDE68A" />
+      </linearGradient>
+
+      <!-- Gradientes Botella Plástica Limpia -->
+      <linearGradient id="bottleBody" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.92" />
+        <stop offset="35%" stop-color="#BAE6FD" stop-opacity="0.78" />
+        <stop offset="75%" stop-color="#7DD3FC" stop-opacity="0.85" />
+        <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.9" />
+      </linearGradient>
+      <linearGradient id="bottleCap" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0EA5E9" />
+        <stop offset="100%" stop-color="#0369A1" />
+      </linearGradient>
+
+      <!-- Gradientes Pañuelo Usado -->
+      <linearGradient id="tissueMain" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="60%" stop-color="#F1F5F9" />
+        <stop offset="100%" stop-color="#CBD5E1" />
+      </linearGradient>
+
+      <!-- Gradientes Contenedores -->
+      <linearGradient id="binGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10B981" />
+        <stop offset="100%" stop-color="#047857" />
+      </linearGradient>
+      <linearGradient id="binBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0284C7" />
+        <stop offset="100%" stop-color="#0369A1" />
+      </linearGradient>
+      <linearGradient id="binAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#D97706" />
+        <stop offset="100%" stop-color="#B45309" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- =====================================================================
+       BARRA SUPERIOR DE NAVEGACIÓN Y PROGRESO DE 3 PANTALLAS
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-borderline shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3">
+      <!-- Fila 1: Título del recurso e insignia de accesibilidad sin audio -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold shadow-xs">
+            <!-- Icono hoja/reciclaje -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </span>
+          <div>
+            <h1 class="font-display font-extrabold text-base sm:text-lg text-ink leading-tight">
+              Clasificación de Residuos
+            </h1>
+            <p class="text-xs text-muted hidden sm:block">Recurso Educativo Interactivo · 12 a 14 años</p>
+          </div>
+        </div>
+
+        <!-- Insignia visual obligatoria: Modo 100 % Visual · Sin Audio -->
+        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold" role="status" aria-label="Modo 100 por ciento visual, sin audio">
+          <svg class="w-4 h-4 text-sky-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span>Modo 100 % Visual · Sin Audio</span>
+        </div>
+      </div>
+
+      <!-- Fila 2: Indicador de progreso de 3 pasos -->
+      <nav aria-label="Progreso de pantallas" class="grid grid-cols-3 gap-2">
+        <button type="button" id="step-tab-1" onclick="goToScreen(1)"
+          class="step-indicator flex items-center justify-center sm:justify-start gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer bg-sky-50 border-sky-500 text-sky-800">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-sky-600 text-white shrink-0">1</span>
+          <span class="truncate">Inicio</span>
+        </button>
+
+        <button type="button" id="step-tab-2" onclick="goToScreen(2)"
+          class="step-indicator flex items-center justify-center sm:justify-start gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white border-borderline text-muted hover:bg-slate-50">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-200 text-slate-700 shrink-0">2</span>
+          <span class="truncate">Ejemplo guiado</span>
+        </button>
+
+        <button type="button" id="step-tab-3" onclick="goToScreen(3)"
+          class="step-indicator flex items-center justify-center sm:justify-start gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white border-borderline text-muted hover:bg-slate-50">
+          <span class="step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-200 text-slate-700 shrink-0">3</span>
+          <span class="truncate">Práctica interactiva</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE LAS 3 PANTALLAS
+       ===================================================================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         PANTALLA 1: INICIO
+         =================================================================== -->
+    <section id="screen-1" class="screen-panel active" aria-labelledby="title-screen-1">
+      <div class="bg-white border border-borderline rounded-3xl shadow-sm p-5 sm:p-8">
+        <!-- Encabezado de bienvenida -->
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold mb-3">
+            Ciencias Naturales y Educación Ambiental · 12 a 14 años
+          </span>
+          <h2 id="title-screen-1" class="font-display font-extrabold text-2xl sm:text-4xl text-ink tracking-tight mb-2">
+            Clasificación de Residuos
+          </h2>
+          <p class="text-sm sm:text-base text-muted font-medium">
+            Actividad interactiva · Aprende a separar cada desecho en el contenedor correcto
+          </p>
+        </div>
+
+        <!-- Ilustración SVG central de bienvenida: 3 residuos + 3 contenedores -->
+        <div class="my-6 sm:my-8 bg-gradient-to-b from-slate-50 to-emerald-50/40 border border-borderline rounded-2xl p-4 sm:p-6">
+          <svg viewBox="0 0 680 235" class="w-full h-auto max-h-60 mx-auto block" role="img" aria-label="Ilustración de los tres residuos (cáscara de banano, botella plástica limpia y pañuelo usado) junto a los tres contenedores de colores: Orgánico, Reciclable y No aprovechable.">
+            <!-- Sombra base suave -->
+            <ellipse cx="340" cy="218" rx="305" ry="10" fill="#CBD5E1" opacity="0.45" />
+
+            <!-- ===== GRUPO 1: ORGÁNICO (Cáscara de banano + Contenedor Verde) ===== -->
+            <g transform="translate(38, 12)">
+              <!-- Contenedor Orgánico -->
+              <g transform="translate(55, 58)">
+                <rect x="8" y="24" width="94" height="114" rx="14" fill="url(#binGreen)" />
+                <rect x="2" y="14" width="106" height="16" rx="8" fill="#059669" />
+                <rect x="40" y="6" width="30" height="10" rx="5" fill="#047857" />
+                <rect x="18" y="34" width="74" height="6" rx="3" fill="#064E3B" opacity="0.35" />
+                <!-- Símbolo hoja -->
+                <path d="M55 88 C43 88 38 77 44 65 C51 54 66 52 72 48 C72 60 70 88 55 88 Z" fill="#ECFDF5" />
+                <path d="M45 86 C51 77 58 68 68 56" stroke="#047857" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                <!-- Etiqueta -->
+                <rect x="14" y="102" width="82" height="22" rx="6" fill="#ECFDF5" />
+                <text x="55" y="117" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#047857">Orgánico</text>
+              </g>
+              <!-- Cáscara de banano flotando a la izquierda -->
+              <g transform="translate(0, 74) rotate(-8)">
+                <circle cx="38" cy="40" r="34" fill="#FEF9C3" opacity="0.85" />
+                <!-- Tallo -->
+                <path d="M35 12 L42 12 L40 22 L36 22 Z" fill="#78350F" />
+                <!-- Pétalo izquierdo -->
+                <path d="M36 21 C22 28 12 45 14 62 C19 60 26 52 33 38 Z" fill="url(#bananaOuter)" stroke="#CA8A04" stroke-width="1.5" />
+                <!-- Pétalo derecho -->
+                <path d="M40 21 C54 28 64 45 62 62 C57 60 50 52 43 38 Z" fill="url(#bananaOuter)" stroke="#CA8A04" stroke-width="1.5" />
+                <!-- Pétalo central frontal -->
+                <path d="M36 21 C31 37 32 55 38 68 C44 55 45 37 40 21 Z" fill="url(#bananaInner)" stroke="#EAB308" stroke-width="1.5" />
+                <circle cx="38" cy="68" r="2.2" fill="#78350F" />
+              </g>
+            </g>
+
+            <!-- ===== GRUPO 2: RECICLABLE (Botella limpia + Contenedor Azul) ===== -->
+            <g transform="translate(248, 12)">
+              <!-- Contenedor Reciclable -->
+              <g transform="translate(55, 58)">
+                <rect x="8" y="24" width="94" height="114" rx="14" fill="url(#binBlue)" />
+                <rect x="2" y="14" width="106" height="16" rx="8" fill="#0284C7" />
+                <rect x="40" y="6" width="30" height="10" rx="5" fill="#0369A1" />
+                <rect x="18" y="34" width="74" height="6" rx="3" fill="#0C4A6E" opacity="0.35" />
+                <!-- Símbolo reciclaje estilizado -->
+                <g transform="translate(55, 70)" stroke="#F0F9FF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M-11 -4 L0 -17 L11 -4" />
+                  <path d="M13 4 L8 16 L-8 16 L-13 4" />
+                  <polyline points="6 -15 11 -4 1 -2" />
+                </g>
+                <!-- Etiqueta -->
+                <rect x="14" y="102" width="82" height="22" rx="6" fill="#F0F9FF" />
+                <text x="55" y="117" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#0369A1">Reciclable</text>
+              </g>
+              <!-- Botella plástica limpia -->
+              <g transform="translate(4, 66) rotate(6)">
+                <circle cx="34" cy="46" r="34" fill="#E0F2FE" opacity="0.85" />
+                <!-- Tapa -->
+                <rect x="27" y="10" width="14" height="8" rx="2.5" fill="url(#bottleCap)" />
+                <!-- Cuello -->
+                <path d="M29 18 L39 18 L43 28 L25 28 Z" fill="url(#bottleBody)" stroke="#0284C7" stroke-width="1.5" />
+                <!-- Cuerpo transparente -->
+                <rect x="21" y="28" width="26" height="54" rx="7" fill="url(#bottleBody)" stroke="#0284C7" stroke-width="1.6" />
+                <!-- Relieves -->
+                <line x1="23" y1="43" x2="45" y2="43" stroke="#38BDF8" stroke-width="1.4" />
+                <line x1="23" y1="64" x2="45" y2="64" stroke="#38BDF8" stroke-width="1.4" />
+                <!-- Reflejo limpieza -->
+                <rect x="25" y="32" width="4" height="44" rx="2" fill="#FFFFFF" opacity="0.85" />
+                <!-- Destello de limpio -->
+                <path d="M53 22 L55 27 L60 29 L55 31 L53 36 L51 31 L46 29 L51 27 Z" fill="#0284C7" />
+              </g>
+            </g>
+
+            <!-- ===== GRUPO 3: NO APROVECHABLE (Pañuelo usado + Contenedor Ámbar) ===== -->
+            <g transform="translate(458, 12)">
+              <!-- Contenedor No aprovechable -->
+              <g transform="translate(55, 58)">
+                <rect x="8" y="24" width="94" height="114" rx="14" fill="url(#binAmber)" />
+                <rect x="2" y="14" width="106" height="16" rx="8" fill="#D97706" />
+                <rect x="40" y="6" width="30" height="10" rx="5" fill="#B45309" />
+                <rect x="18" y="34" width="74" height="6" rx="3" fill="#78350F" opacity="0.35" />
+                <!-- Símbolo no aprovechable (cesto / X suave) -->
+                <circle cx="55" cy="70" r="16" stroke="#FFFBEB" stroke-width="2.8" fill="none" />
+                <line x1="48" y1="63" x2="62" y2="77" stroke="#FFFBEB" stroke-width="2.8" stroke-linecap="round" />
+                <line x1="62" y1="63" x2="48" y2="77" stroke="#FFFBEB" stroke-width="2.8" stroke-linecap="round" />
+                <!-- Etiqueta -->
+                <rect x="8" y="102" width="94" height="22" rx="6" fill="#FFFBEB" />
+                <text x="55" y="116.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.5" font-weight="800" fill="#B45309">No aprovechable</text>
+              </g>
+              <!-- Pañuelo usado arrugado -->
+              <g transform="translate(2, 74)">
+                <circle cx="34" cy="40" r="34" fill="#FEF3C7" opacity="0.85" />
+                <path d="M16 42 C12 31 21 19 33 21 C42 15 55 21 54 32 C61 40 55 54 44 55 C36 62 21 58 18 49 C13 47 14 44 16 42 Z"
+                      fill="url(#tissueMain)" stroke="#94A3B8" stroke-width="1.6" stroke-linejoin="round" />
+                <!-- Pliegues y marcas de uso -->
+                <path d="M24 31 Q33 37 42 29" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                <path d="M23 45 Q34 41 46 47" stroke="#94A3B8" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                <ellipse cx="36" cy="39" rx="7" ry="4.5" fill="#FDE68A" opacity="0.7" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Cuadro destacado con el objetivo breve -->
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5 mb-6">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-display font-extrabold text-sm sm:text-base text-sky-900 mb-1">
+                Objetivo de la actividad
+              </h3>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Aprende a diferenciar entre residuos orgánicos, residuos reciclables limpios y residuos no aprovechables identificando su origen y estado para tomar mejores decisiones en tu vida cotidiana.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tres tarjetas breves de orientación paso a paso -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-7">
+          <div class="bg-slate-50 border border-borderline rounded-2xl p-4 flex sm:flex-col items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 font-display font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+            <div>
+              <h4 class="font-bold text-sm text-ink">Observa el ejemplo animado</h4>
+              <p class="text-xs text-muted mt-0.5">Controla la animación con Play y Stop para analizar la cáscara de banano.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-borderline rounded-2xl p-4 flex sm:flex-col items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-display font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h4 class="font-bold text-sm text-ink">Clasifica 2 residuos en la práctica</h4>
+              <p class="text-xs text-muted mt-0.5">Elige la categoría correcta para la botella plástica limpia y el pañuelo usado.</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-borderline rounded-2xl p-4 flex sm:flex-col items-start gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 font-display font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h4 class="font-bold text-sm text-ink">Lee la explicación inmediata</h4>
+              <p class="text-xs text-muted mt-0.5">Recibe retroalimentación escrita clara tras cada intento, todo sin audio.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón principal grande y táctil -->
+        <div class="flex justify-center">
+          <button type="button" onclick="goToScreen(2)"
+            class="w-full sm:w-auto min-w-[240px] min-h-[56px] px-8 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-display font-extrabold text-lg shadow-md shadow-sky-600/20 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+            <span>Comenzar</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PANTALLA 2: EJEMPLO GUIADO (CÁSCARA DE BANANO)
+         =================================================================== -->
+    <section id="screen-2" class="screen-panel" aria-labelledby="title-screen-2">
+      <div class="bg-white border border-borderline rounded-3xl shadow-sm p-5 sm:p-8">
+        <!-- Título e instrucción breve -->
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-2">
+              Paso 2 de 3 · Ejemplo guiado
+            </span>
+            <h2 id="title-screen-2" class="font-display font-extrabold text-xl sm:text-3xl text-ink">
+              Ejemplo guiado: La cáscara de banano
+            </h2>
+            <p class="text-sm sm:text-base text-muted mt-1">
+              Usa los botones <strong>Play</strong> y <strong>Stop</strong> para reproducir, pausar o reanudar la animación a tu propio ritmo.
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra de estado visual de la animación -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-borderline">
+          <div class="flex items-center gap-2">
+            <span id="anim-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="anim-status-text" class="text-xs sm:text-sm font-bold text-ink">
+              Reproduciendo animación...
+            </span>
+          </div>
+          <span id="anim-phase-label" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            Fase 1: Máscara reveladora (0 %)
+          </span>
+        </div>
+
+        <!-- ESCENARIO VISUAL ANIMADO (requestAnimationFrame) -->
+        <div id="animation-stage" class="animation-stage mb-4" role="region" aria-label="Escenario animado: cáscara de banano revelada por máscara y trasladada al contenedor orgánico">
+          <div class="stage-grid"></div>
+
+          <!-- Etiqueta de origen -->
+          <div class="absolute top-3 left-3 sm:left-5 px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200 text-[11px] sm:text-xs font-bold text-slate-600 z-10">
+            Residuo modelo
+          </div>
+
+          <!-- Línea guía curva SVG entre origen y contenedor -->
+          <svg id="stage-trajectory" class="stage-trajectory" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 110 135 Q 295 35 475 135" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.55" />
+          </svg>
+
+          <!-- Actor 1: Cáscara de banano con clip-path animado -->
+          <div id="banana-actor" class="banana-actor">
+            <div id="mask-scanline" class="mask-scanline"></div>
+            <svg viewBox="0 0 120 120" class="w-full h-full block" role="img" aria-label="Ilustración de una cáscara de banano amarilla">
+              <!-- Sombra interna suave -->
+              <ellipse cx="60" cy="105" rx="34" ry="7" fill="#94A3B8" opacity="0.28" />
+              <!-- Tallo superior -->
+              <path d="M55 14 L65 14 L63 29 L57 29 Z" fill="#78350F" rx="2" />
+              <ellipse cx="60" cy="14" rx="5.5" ry="2.5" fill="#451A03" />
+              <!-- Pétalo trasero izquierdo -->
+              <path d="M56 28 C36 33 20 53 16 78 C24 76 34 66 47 47 Z" fill="#EAB308" stroke="#A16207" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Pétalo trasero derecho -->
+              <path d="M64 28 C84 33 100 53 104 78 C96 76 86 66 73 47 Z" fill="#EAB308" stroke="#A16207" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Pétalo lateral izquierdo principal -->
+              <path d="M57 28 C38 40 26 65 28 92 C37 86 46 71 54 46 Z" fill="url(#bananaOuter)" stroke="#CA8A04" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Pétalo lateral derecho principal -->
+              <path d="M63 28 C82 40 94 65 92 92 C83 86 74 71 66 46 Z" fill="url(#bananaOuter)" stroke="#CA8A04" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Pétalo central frontal (cara interna clara) -->
+              <path d="M57 28 C49 52 50 78 60 98 C70 78 71 52 63 28 Z" fill="url(#bananaInner)" stroke="#EAB308" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- Líneas de textura natural -->
+              <path d="M60 34 C58 55 58 74 60 90" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="3 3" fill="none" />
+              <!-- Punta inferior oscura -->
+              <path d="M57 95 L63 95 L61 101 L59 101 Z" fill="#78350F" />
+            </svg>
+          </div>
+
+          <!-- Destino: Contenedor Orgánico (verde) -->
+          <div id="bin-target" class="bin-target">
+            <!-- Insignia de llegada -->
+            <div id="arrival-badge" class="arrival-badge absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full bg-emerald-600 text-white font-display font-extrabold text-xs sm:text-sm shadow-md border-2 border-white z-30">
+              ¡Residuo Orgánico!
+            </div>
+
+            <svg viewBox="0 0 130 160" class="w-full h-full block" role="img" aria-label="Contenedor verde de residuos orgánicos">
+              <ellipse cx="65" cy="151" rx="46" ry="7" fill="#064E3B" opacity="0.22" />
+              <!-- Cuerpo del contenedor -->
+              <rect x="16" y="34" width="98" height="114" rx="16" fill="url(#binGreen)" />
+              <!-- Tapa -->
+              <rect x="8" y="20" width="114" height="18" rx="9" fill="#059669" />
+              <!-- Asa superior -->
+              <rect x="46" y="10" width="38" height="12" rx="6" fill="#047857" />
+              <!-- Ranura frontal -->
+              <rect x="26" y="44" width="78" height="7" rx="3.5" fill="#064E3B" opacity="0.35" />
+              <!-- Icono hoja blanca -->
+              <path d="M65 98 C51 98 46 86 53 72 C61 59 77 57 84 52 C84 66 82 98 65 98 Z" fill="#ECFDF5" />
+              <path d="M54 96 C61 85 69 75 80 61" stroke="#047857" stroke-width="2.8" stroke-linecap="round" fill="none" />
+              <!-- Etiqueta clara -->
+              <rect x="20" y="112" width="90" height="24" rx="7" fill="#ECFDF5" />
+              <text x="65" y="128" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#047857">Orgánico</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Barra de progreso visual del clip -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4 border border-slate-200">
+          <div id="anim-progress-bar" class="h-full bg-emerald-500 transition-none" style="width: 0%;"></div>
+        </div>
+
+        <!-- CONTROLES OBLIGATORIOS: Play, Stop y Reiniciar -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+          <button type="button" id="btn-play" onclick="playAnimation()"
+            class="min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-display font-extrabold text-sm sm:text-base shadow-sm flex items-center gap-2 transition-all cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>Play</span>
+          </button>
+
+          <button type="button" id="btn-stop" onclick="stopAnimation()"
+            class="min-h-[48px] px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-display font-extrabold text-sm sm:text-base shadow-sm flex items-center gap-2 transition-all cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            </svg>
+            <span>Stop</span>
+          </button>
+
+          <button type="button" id="btn-reset-anim" onclick="resetAnimation()"
+            class="min-h-[48px] px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.98] border border-borderline text-slate-700 font-bold text-sm sm:text-base flex items-center gap-2 transition-all cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+
+        <!-- TARJETA DE EXPLICACIÓN ESCRITA (100 % comprensible sin sonido) -->
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 mb-7">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-display font-extrabold text-base sm:text-lg text-emerald-900 mb-1.5">
+                ¿Por qué la cáscara de banano es un residuo orgánico?
+              </h3>
+              <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-3.5">
+                La cáscara de banano es un residuo orgánico porque proviene de un ser vivo (origen vegetal), es biodegradable y se descompone de forma natural en poco tiempo para convertirse en abono o compost.
+              </p>
+              <!-- Tres etiquetas clave -->
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 text-xs sm:text-sm font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Origen vegetal
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 text-xs sm:text-sm font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Biodegradable
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 text-xs sm:text-sm font-bold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  Sirve para compost
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones inferiores de navegación -->
+        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <button type="button" onclick="goToScreen(1)"
+            class="min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-borderline text-slate-700 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Volver al inicio</span>
+          </button>
+
+          <button type="button" onclick="goToScreen(3)"
+            class="min-h-[54px] px-7 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-display font-extrabold text-base sm:text-lg shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+            <span>Siguiente</span>
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PANTALLA 3: PRÁCTICA INTERACTIVA (2 PREGUNTAS + RESUMEN FINAL)
+         =================================================================== -->
+    <section id="screen-3" class="screen-panel" aria-labelledby="title-screen-3">
+      <div class="bg-white border border-borderline rounded-3xl shadow-sm p-5 sm:p-8">
+
+        <!-- Encabezado con progreso interno y puntuación -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-borderline">
+          <div>
+            <span id="quiz-progress-badge" class="inline-block px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs sm:text-sm font-bold mb-1">
+              Pregunta 1 de 2
+            </span>
+            <h2 id="title-screen-3" class="font-display font-extrabold text-xl sm:text-3xl text-ink">
+              Práctica interactiva
+            </h2>
+          </div>
+
+          <!-- Marcador visual de aciertos -->
+          <div class="px-4 py-2 rounded-2xl bg-slate-50 border border-borderline flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-sm">✓</span>
+            <div>
+              <span class="block text-[11px] uppercase tracking-wider text-muted font-bold">Puntuación</span>
+              <span id="quiz-score-label" class="font-display font-extrabold text-sm sm:text-base text-ink">0 de 2 aciertos</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTENEDOR DINÁMICO DE PREGUNTAS (Pregunta 1 / Pregunta 2) -->
+        <div id="quiz-question-view">
+          <!-- Tarjeta visual del residuo a clasificar -->
+          <div class="bg-slate-50 border border-borderline rounded-2xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-center gap-5">
+            <div id="question-illustration" class="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-center justify-center p-3 shrink-0">
+              <!-- SVG insertado dinámicamente -->
+            </div>
+            <div class="text-center sm:text-left">
+              <span id="question-item-tag" class="inline-block px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-600 mb-2">
+                Elemento 1 · Botella plástica limpia
+              </span>
+              <p id="question-prompt" class="font-display font-extrabold text-lg sm:text-xl text-ink leading-snug">
+                Observa la botella plástica limpia y sin líquido. ¿A qué categoría de residuos pertenece?
+              </p>
+            </div>
+          </div>
+
+          <!-- Opciones de respuesta (altura >= 54px, separación vertical gap-4 = 16px para ergonomía móvil) -->
+          <div id="question-options" class="flex flex-col gap-4 mb-6" role="radiogroup" aria-labelledby="question-prompt">
+            <!-- Botones generados dinámicamente -->
+          </div>
+
+          <!-- Cuadro de retroalimentación escrita inmediata (tipografía grande 16px-17px, alto contraste) -->
+          <div id="question-feedback" class="hidden rounded-2xl border-2 p-4 sm:p-5 mb-6 feedback-appear" role="alert" aria-live="polite">
+            <div class="flex items-start gap-3.5">
+              <div id="feedback-icon" class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xl shrink-0 mt-0.5">
+                ✓
+              </div>
+              <div class="flex-1">
+                <p id="feedback-text" class="text-[16px] sm:text-[17px] font-semibold leading-relaxed">
+                  <!-- Mensaje de retroalimentación -->
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de acción tras responder -->
+          <div id="question-actions" class="hidden flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
+            <button type="button" id="btn-retry-question" onclick="retryCurrentQuestion()"
+              class="hidden min-h-[52px] px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-800 font-bold text-sm sm:text-base items-center justify-center gap-2 transition-all cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span>Intentar de nuevo</span>
+            </button>
+
+            <button type="button" id="btn-next-question" onclick="nextQuestionStep()"
+              class="min-h-[54px] px-7 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-display font-extrabold text-base sm:text-lg shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <span id="btn-next-question-label">Siguiente pregunta</span>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- VISTA DE RESUMEN FINAL DE LA PRÁCTICA -->
+        <div id="quiz-summary-view" class="hidden feedback-appear">
+          <div class="text-center bg-gradient-to-b from-sky-50 to-emerald-50/50 border border-sky-200 rounded-2xl p-6 mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white mx-auto flex items-center justify-center text-2xl font-extrabold shadow-sm mb-3">
+              ★
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white border border-sky-200 text-sky-800 text-xs font-bold mb-2">
+              ¡Actividad completada!
+            </span>
+            <h3 id="summary-score-heading" class="font-display font-extrabold text-2xl sm:text-3xl text-ink mb-1">
+              2 de 2 respuestas correctas
+            </h3>
+            <p id="summary-message" class="text-sm sm:text-base text-muted max-w-xl mx-auto">
+              Has revisado los tres residuos principales de la actividad y comprendido cómo clasificarlos según su origen y estado.
+            </p>
+          </div>
+
+          <!-- Tarjeta resumen visual con los 3 residuos del taller y su categoría correcta -->
+          <h4 class="font-display font-extrabold text-base sm:text-lg text-ink mb-3">
+            Resumen de clasificación correcta
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7">
+            <!-- Resumen 1: Cáscara de banano -->
+            <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex sm:flex-col items-center text-left sm:text-center gap-3.5">
+              <div class="w-16 h-16 rounded-xl bg-white border border-emerald-200 p-2 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                  <path d="M55 14 L65 14 L63 29 L57 29 Z" fill="#78350F" />
+                  <path d="M56 28 C36 33 20 53 16 78 C24 76 34 66 47 47 Z" fill="#EAB308" />
+                  <path d="M64 28 C84 33 100 53 104 78 C96 76 86 66 73 47 Z" fill="#EAB308" />
+                  <path d="M57 28 C38 40 26 65 28 92 C37 86 46 71 54 46 Z" fill="#FACC15" />
+                  <path d="M63 28 C82 40 94 65 92 92 C83 86 74 71 66 46 Z" fill="#FACC15" />
+                  <path d="M57 28 C49 52 50 78 60 98 C70 78 71 52 63 28 Z" fill="#FEF9C3" />
+                </svg>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-ink">Cáscara de banano</p>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
+                  → Orgánico
+                </span>
+              </div>
+            </div>
+
+            <!-- Resumen 2: Botella plástica limpia -->
+            <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 flex sm:flex-col items-center text-left sm:text-center gap-3.5">
+              <div class="w-16 h-16 rounded-xl bg-white border border-sky-200 p-2 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                  <rect x="49" y="10" width="22" height="11" rx="3" fill="#0284C7" />
+                  <path d="M52 21 L68 21 L74 35 L46 35 Z" fill="#BAE6FD" stroke="#0284C7" stroke-width="2" />
+                  <rect x="40" y="35" width="40" height="72" rx="10" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.2" />
+                  <rect x="46" y="42" width="6" height="56" rx="3" fill="#FFFFFF" opacity="0.9" />
+                  <path d="M90 25 L93 32 L100 35 L93 38 L90 45 L87 38 L80 35 L87 32 Z" fill="#0284C7" />
+                </svg>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-ink">Botella plástica limpia</p>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-extrabold">
+                  → Reciclable
+                </span>
+              </div>
+            </div>
+
+            <!-- Resumen 3: Pañuelo usado -->
+            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex sm:flex-col items-center text-left sm:text-center gap-3.5">
+              <div class="w-16 h-16 rounded-xl bg-white border border-amber-200 p-2 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full">
+                  <path d="M26 62 C18 44 34 24 56 27 C72 17 95 27 93 46 C105 60 95 85 75 87 C61 99 35 92 29 76 C20 72 22 66 26 62 Z"
+                        fill="#F1F5F9" stroke="#94A3B8" stroke-width="2.4" />
+                  <path d="M40 45 Q57 55 74 42" stroke="#94A3B8" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                  <path d="M38 69 Q58 62 79 73" stroke="#94A3B8" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                  <ellipse cx="62" cy="59" rx="12" ry="7" fill="#FDE68A" opacity="0.8" />
+                </svg>
+              </div>
+              <div>
+                <p class="font-bold text-sm text-ink">Pañuelo usado</p>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-extrabold">
+                  → No aprovechable
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dos botones finales claros -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <button type="button" onclick="restartPractice()"
+              class="min-h-[54px] px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-display font-extrabold text-base shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span>Reiniciar práctica</span>
+            </button>
+
+            <button type="button" onclick="goToScreen(1)"
+              class="min-h-[54px] px-6 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-borderline text-slate-700 font-bold text-base flex items-center justify-center gap-2 transition-all cursor-pointer">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>Volver al inicio</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página discreto -->
+  <footer class="max-w-4xl w-full mx-auto px-4 sm:px-6 pb-6 text-center text-xs text-muted">
+    Recurso Multimedia Educativo · Clasificación de Residuos · Diseñado para computadora y celular sin dependencia de sonido
+  </footer>
+
+  <!-- =====================================================================
+       LÓGICA INTERACTIVA (NAVEGACIÓN, ANIMACIÓN FRAME A FRAME Y PRÁCTICA)
+       ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. ESTADO GLOBAL Y NAVEGACIÓN ENTRE LAS 3 PANTALLAS
+    // =========================================================================
+    let currentScreen = 1;
+
+    function goToScreen(screenNumber) {
+      currentScreen = screenNumber;
+
+      // Ocultar todas las pantallas y mostrar la seleccionada
+      document.querySelectorAll('.screen-panel').forEach((panel) => {
+        panel.classList.remove('active');
+      });
+      const targetPanel = document.getElementById(`screen-${screenNumber}`);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+
+      // Actualizar indicador visual de 3 pasos en la barra superior
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`step-tab-${i}`);
+        const badge = tab.querySelector('.step-num');
+
+        if (i === screenNumber) {
+          tab.className = 'step-indicator flex items-center justify-center sm:justify-start gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer bg-sky-50 border-sky-500 text-sky-800 shadow-2xs';
+          badge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-sky-600 text-white shrink-0';
+        } else if (i < screenNumber) {
+          tab.className = 'step-indicator flex items-center justify-center sm:justify-start gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer bg-emerald-50/70 border-emerald-300 text-emerald-800';
+          badge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-emerald-600 text-white shrink-0';
+        } else {
+          tab.className = 'step-indicator flex items-center justify-center sm:justify-start gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white border-borderline text-muted hover:bg-slate-50';
+          badge.className = 'step-num w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-200 text-slate-700 shrink-0';
+        }
+      }
+
+      // Gestionar ciclo de animación de la Pantalla 2
+      if (screenNumber === 2) {
+        requestAnimationFrame(() => {
+          renderAnimationFrame(animProgress);
+          if (animProgress === 0) {
+            playAnimation();
+          }
+        });
+      } else {
+        // Pausar si el usuario cambia de pantalla para ahorrar recursos
+        if (isAnimating) {
+          stopAnimation();
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. MOTOR DE ANIMACIÓN FRAME A FRAME (PANTALLA 2: MÁSCARA + INTERPOLACIÓN)
+    // =========================================================================
+    const ANIM_DURATION_MS = 3800; // Duración total fluida (3.8 segundos)
+    const MASK_PHASE_END = 0.42;   // Fase 1 (0% -> 42%): Máscara progresiva
+                                   // Fase 2 (42% -> 100%): Interpolación curva al contenedor
+
+    let animProgress = 0;          // Valor normalizado [0.0, 1.0]
+    let isAnimating = false;
+    let lastTimestamp = null;
+    let rafId = null;
+
+    const stageEl = document.getElementById('animation-stage');
+    const bananaEl = document.getElementById('banana-actor');
+    const scanlineEl = document.getElementById('mask-scanline');
+    const binEl = document.getElementById('bin-target');
+    const arrivalBadgeEl = document.getElementById('arrival-badge');
+    const statusDotEl = document.getElementById('anim-status-dot');
+    const statusTextEl = document.getElementById('anim-status-text');
+    const phaseLabelEl = document.getElementById('anim-phase-label');
+    const progressBarEl = document.getElementById('anim-progress-bar');
+
+    // Función de suavizado (easeInOutCubic) para movimiento natural
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    // Dibuja exactamente el estado visual correspondiente a progress (0..1)
+    function renderAnimationFrame(progress) {
+      if (!stageEl || !bananaEl || !binEl) return;
+
+      const stageW = stageEl.clientWidth || 600;
+      const stageH = stageEl.clientHeight || 260;
+      const actorW = bananaEl.offsetWidth || 104;
+      const actorH = bananaEl.offsetHeight || 104;
+
+      // Posición inicial (izquierda) y final (centro del contenedor orgánico)
+      const startX = Math.max(18, stageW * 0.08);
+      const startY = (stageH - actorH) * 0.52;
+
+      const binCenterX = stageW - (binEl.offsetWidth * 0.5) - (stageW >= 640 ? stageW * 0.10 : stageW * 0.06);
+      const endX = binCenterX - (actorW * 0.5);
+      const endY = (stageH - actorH) * 0.44;
+
+      let currentX = startX;
+      let currentY = startY;
+      let scale = 1;
+      let rotateDeg = 0;
+      let clipRightPercent = 100;
+
+      if (progress <= MASK_PHASE_END) {
+        // FASE 1: Máscara progresiva de izquierda a derecha
+        const maskRatio = progress / MASK_PHASE_END; // 0..1
+        clipRightPercent = Math.max(0, 100 - maskRatio * 100);
+
+        bananaEl.style.clipPath = `inset(0 ${clipRightPercent.toFixed(1)}% 0 0)`;
+        scanlineEl.style.opacity = maskRatio > 0.02 && maskRatio < 0.98 ? '1' : '0';
+        scanlineEl.style.left = `${(maskRatio * 100).toFixed(1)}%`;
+
+        phaseLabelEl.textContent = `Fase 1: Máscara reveladora (${Math.round(maskRatio * 100)} %)`;
+      } else {
+        // FASE 2: Máscara completamente abierta + Interpolación de trayectoria curva
+        bananaEl.style.clipPath = 'inset(0 0% 0 0)';
+        scanlineEl.style.opacity = '0';
+
+        const moveRaw = (progress - MASK_PHASE_END) / (1 - MASK_PHASE_END); // 0..1
+        const eased = easeInOutCubic(Math.min(1, Math.max(0, moveRaw)));
+
+        // Interpolación lineal en X + arco parabólico ascendente en Y
+        currentX = startX + (endX - startX) * eased;
+        const arcLift = Math.sin(eased * Math.PI) * Math.min(64, stageH * 0.24);
+        currentY = startY + (endY - startY) * eased - arcLift;
+
+        // Rotación sutil y reducción al entrar en la boca del contenedor
+        rotateDeg = eased * 18;
+        scale = eased > 0.75 ? 1 - ((eased - 0.75) / 0.25) * 0.28 : 1;
+
+        phaseLabelEl.textContent = progress >= 1
+          ? 'Fase 2: Clasificación completada'
+          : `Fase 2: Desplazamiento al contenedor (${Math.round(eased * 100)} %)`;
+      }
+
+      // Aplicar transformación en coordenadas reales del escenario
+      bananaEl.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) rotate(${rotateDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+
+      // Actualizar barra inferior
+      progressBarEl.style.width = `${(progress * 100).toFixed(1)}%`;
+
+      // Iluminar contenedor y mostrar insignia al completar la llegada
+      if (progress >= 0.96) {
+        binEl.classList.add('highlighted');
+        arrivalBadgeEl.classList.add('visible');
+      } else {
+        binEl.classList.remove('highlighted');
+        arrivalBadgeEl.classList.remove('visible');
+      }
+    }
+
+    function animationLoop(timestamp) {
+      if (!isAnimating) return;
+
+      if (lastTimestamp === null) {
+        lastTimestamp = timestamp;
+      }
+
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      animProgress = Math.min(1, animProgress + delta / ANIM_DURATION_MS);
+      renderAnimationFrame(animProgress);
+
+      if (animProgress < 1) {
+        rafId = requestAnimationFrame(animationLoop);
+      } else {
+        // Animación finalizada
+        isAnimating = false;
+        lastTimestamp = null;
+        statusDotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600';
+        statusTextEl.textContent = 'Animación completada';
+      }
+    }
+
+    // Botón PLAY: inicia o reanuda desde la posición exacta actual (o reinicia si estaba al 100%)
+    function playAnimation() {
+      if (animProgress >= 1) {
+        animProgress = 0;
+        renderAnimationFrame(0);
+      }
+      if (isAnimating) return;
+
+      isAnimating = true;
+      lastTimestamp = null;
+      statusDotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+      statusTextEl.textContent = 'Reproduciendo animación...';
+      rafId = requestAnimationFrame(animationLoop);
+    }
+
+    // Botón STOP: detiene inmediatamente la animación en su posición actual
+    function stopAnimation() {
+      isAnimating = false;
+      lastTimestamp = null;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      if (animProgress >= 1) {
+        statusDotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600';
+        statusTextEl.textContent = 'Animación completada';
+      } else {
+        statusDotEl.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        statusTextEl.textContent = 'Animación detenida (Stop)';
+      }
+    }
+
+    // Botón REINICIAR: regresa al 0% en pausa limpia o lista para observar
+    function resetAnimation() {
+      stopAnimation();
+      animProgress = 0;
+      renderAnimationFrame(0);
+      statusDotEl.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+      statusTextEl.textContent = 'Animación reiniciada (0 %)';
+    }
+
+    // Recalcular posición si el usuario redimensiona la ventana o gira el celular
+    window.addEventListener('resize', () => {
+      if (currentScreen === 2) {
+        renderAnimationFrame(animProgress);
+      }
+    });
+
+    // =========================================================================
+    // 3. LÓGICA DE LA PRÁCTICA INTERACTIVA (PANTALLA 3: 2 PREGUNTAS + RESUMEN)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        id: 1,
+        tag: 'Elemento 1 de 2 · Botella plástica limpia',
+        prompt: 'Observa la botella plástica limpia y sin líquido. ¿A qué categoría de residuos pertenece?',
+        correctOptionId: 'recyclable',
+        illustrationSVG: `
+          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Ilustración de una botella plástica limpia y seca">
+            <ellipse cx="60" cy="110" rx="26" ry="5" fill="#94A3B8" opacity="0.25" />
+            <rect x="49" y="10" width="22" height="11" rx="3" fill="url(#bottleCap)" />
+            <path d="M52 21 L68 21 L74 35 L46 35 Z" fill="url(#bottleBody)" stroke="#0284C7" stroke-width="2" />
+            <rect x="40" y="35" width="40" height="71" rx="10" fill="url(#bottleBody)" stroke="#0284C7" stroke-width="2.2" />
+            <line x1="43" y1="54" x2="77" y2="54" stroke="#38BDF8" stroke-width="1.8" />
+            <line x1="43" y1="82" x2="77" y2="82" stroke="#38BDF8" stroke-width="1.8" />
+            <rect x="46" y="42" width="6" height="55" rx="3" fill="#FFFFFF" opacity="0.9" />
+            <!-- Destellos de limpieza -->
+            <path d="M92 22 L95 29 L102 32 L95 35 L92 42 L89 35 L82 32 L89 29 Z" fill="#0284C7" />
+            <path d="M26 48 L28 53 L33 55 L28 57 L26 62 L24 57 L19 55 L24 53 Z" fill="#38BDF8" />
+          </svg>
+        `,
+        options: [
+          {
+            id: 'organic',
+            label: 'Residuo orgánico',
+            colorBadge: 'bg-emerald-500',
+            feedback: 'Respuesta incorrecta. La botella plástica no es un residuo orgánico porque no proviene de seres vivos ni se descompone de forma natural en poco tiempo. Al estar limpia y seca, es un residuo reciclable que puede transformarse en nuevos productos.'
+          },
+          {
+            id: 'recyclable',
+            label: 'Residuo reciclable',
+            colorBadge: 'bg-sky-500',
+            feedback: '¡Respuesta correcta! Al estar limpia, vacía y seca, la botella plástica es un residuo reciclable que puede procesarse en plantas de reciclaje para fabricar nuevos productos.'
+          },
+          {
+            id: 'nonrecyclable',
+            label: 'Residuo no aprovechable',
+            colorBadge: 'bg-amber-500',
+            feedback: 'Respuesta incorrecta. Como la botella plástica está limpia, vacía y sin restos de comida o líquidos, sí puede aprovecharse. Corresponde a la categoría de residuo reciclable para fabricar nuevos productos.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        tag: 'Elemento 2 de 2 · Pañuelo usado',
+        prompt: 'Observa este pañuelo de papel usado. ¿En qué categoría debes clasificarlo?',
+        correctOptionId: 'nonrecyclable',
+        illustrationSVG: `
+          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Ilustración de un pañuelo de papel usado y arrugado">
+            <ellipse cx="60" cy="106" rx="34" ry="6" fill="#94A3B8" opacity="0.25" />
+            <!-- Cuerpo arrugado del pañuelo -->
+            <path d="M24 62 C16 44 33 23 55 26 C71 16 96 26 94 46 C106 61 96 86 76 89 C61 101 34 94 28 77 C19 73 20 67 24 62 Z"
+                  fill="url(#tissueMain)" stroke="#94A3B8" stroke-width="2.2" stroke-linejoin="round" />
+            <!-- Pliegues marcados -->
+            <path d="M38 43 Q56 54 75 40" stroke="#94A3B8" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M35 69 Q57 61 81 73" stroke="#94A3B8" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M52 31 Q47 52 54 78" stroke="#CBD5E1" stroke-width="2" fill="none" stroke-linecap="round" />
+            <!-- Marca visual evidente de uso higiénico -->
+            <ellipse cx="63" cy="58" rx="14" ry="8" fill="#FDE68A" opacity="0.82" />
+            <path d="M84 22 C88 26 88 30 84 34" stroke="#D97706" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M91 19 C96 25 96 31 91 37" stroke="#D97706" stroke-width="2" fill="none" stroke-linecap="round" />
+          </svg>
+        `,
+        options: [
+          {
+            id: 'organic',
+            label: 'Residuo orgánico',
+            colorBadge: 'bg-emerald-500',
+            feedback: 'Respuesta incorrecta. Aunque el papel proviene de fibras vegetales, un pañuelo usado contiene secreciones o microorganismos que impiden llevarlo al compostaje común. Debe clasificarse como residuo no aprovechable.'
+          },
+          {
+            id: 'recyclable',
+            label: 'Residuo reciclable',
+            colorBadge: 'bg-sky-500',
+            feedback: 'Respuesta incorrecta. Los pañuelos usados y el papel higiénico no pueden reciclarse porque sus fibras están contaminadas y debilitadas. Corresponde a residuos no aprovechables.'
+          },
+          {
+            id: 'nonrecyclable',
+            label: 'Residuo no aprovechable',
+            colorBadge: 'bg-amber-500',
+            feedback: '¡Respuesta correcta! El pañuelo usado es un residuo sanitario o no aprovechable porque estuvo en contacto con fluidos personales y no puede reciclarse ni compostarse de forma segura.'
+          }
+        ]
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let firstAttemptResults = [null, null]; // Guarda true/false del primer intento por pregunta
+    let currentQuestionAnswered = false;
+
+    function renderQuestion() {
+      const q = quizQuestions[currentQuestionIndex];
+      currentQuestionAnswered = false;
+
+      // Mostrar vista de pregunta y ocultar resumen
+      document.getElementById('quiz-question-view').classList.remove('hidden');
+      document.getElementById('quiz-summary-view').classList.add('hidden');
+
+      // Actualizar encabezados de progreso
+      document.getElementById('quiz-progress-badge').textContent = `Pregunta ${currentQuestionIndex + 1} de ${quizQuestions.length}`;
+      updateScoreDisplay();
+
+      // Renderizar ilustración y enunciado
+      document.getElementById('question-illustration').innerHTML = q.illustrationSVG;
+      document.getElementById('question-item-tag').textContent = q.tag;
+      document.getElementById('question-prompt').textContent = q.prompt;
+
+      // Ocultar retroalimentación y botones de avance
+      const feedbackBox = document.getElementById('question-feedback');
+      feedbackBox.classList.add('hidden');
+      document.getElementById('question-actions').classList.add('hidden');
+      document.getElementById('question-actions').classList.remove('flex');
+      document.getElementById('btn-retry-question').classList.add('hidden');
+      document.getElementById('btn-retry-question').classList.remove('flex');
+
+      // Renderizar los 3 botones táctiles bien separados
+      const optionsContainer = document.getElementById('question-options');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.optionId = opt.id;
+        btn.className = 'option-btn w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-white border-2 border-slate-200 text-left flex items-center justify-between gap-3 shadow-2xs cursor-pointer';
+        btn.innerHTML = `
+          <span class="flex items-center gap-3.5">
+            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+              ${String.fromCharCode(65 + idx)}
+            </span>
+            <span class="font-display font-extrabold text-base sm:text-lg text-ink">${opt.label}</span>
+          </span>
+          <span class="w-3.5 h-3.5 rounded-full ${opt.colorBadge} shrink-0"></span>
+        `;
+        btn.addEventListener('click', () => handleOptionSelect(opt.id));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleOptionSelect(selectedId) {
+      if (currentQuestionAnswered) return;
+      currentQuestionAnswered = true;
+
+      const q = quizQuestions[currentQuestionIndex];
+      const chosenOption = q.options.find((o) => o.id === selectedId);
+      const isCorrect = selectedId === q.correctOptionId;
+
+      // Registrar resultado en el primer intento de esta pregunta
+      if (firstAttemptResults[currentQuestionIndex] === null) {
+        firstAttemptResults[currentQuestionIndex] = isCorrect;
+      }
+      updateScoreDisplay();
+
+      // Estilizar botones de opción tras la selección
+      const buttons = document.querySelectorAll('#question-options .option-btn');
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const optId = btn.dataset.optionId;
+
+        if (optId === selectedId) {
+          if (isCorrect) {
+            btn.className = 'option-btn w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-green-100 border-2 border-green-600 text-left flex items-center justify-between gap-3';
+          } else {
+            btn.className = 'option-btn w-full px-4 sm:px-5 py-3.5 rounded-2xl bg-red-100 border-2 border-red-500 text-left flex items-center justify-between gap-3';
+          }
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      // Mostrar tarjeta de retroalimentación escrita inmediata
+      const feedbackBox = document.getElementById('question-feedback');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackText = document.getElementById('feedback-text');
+
+      feedbackBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        feedbackBox.style.backgroundColor = '#DCFCE7';
+        feedbackBox.style.borderColor = '#22C55E';
+        feedbackBox.style.color = '#15803D';
+        feedbackIcon.className = 'w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0 mt-0.5';
+        feedbackIcon.textContent = '✓';
+      } else {
+        feedbackBox.style.backgroundColor = '#FEE2E2';
+        feedbackBox.style.borderColor = '#EF4444';
+        feedbackBox.style.color = '#B91C1C';
+        feedbackIcon.className = 'w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0 mt-0.5';
+        feedbackIcon.textContent = '✕';
+      }
+
+      feedbackText.textContent = chosenOption.feedback;
+
+      // Habilitar botones de acción inferiores
+      const actionsRow = document.getElementById('question-actions');
+      const retryBtn = document.getElementById('btn-retry-question');
+      const nextLabel = document.getElementById('btn-next-question-label');
+
+      actionsRow.classList.remove('hidden');
+      actionsRow.classList.add('flex');
+
+      if (!isCorrect) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.classList.add('flex');
+      } else {
+        retryBtn.classList.add('hidden');
+        retryBtn.classList.remove('flex');
+      }
+
+      nextLabel.textContent = currentQuestionIndex < quizQuestions.length - 1
+        ? 'Siguiente pregunta'
+        : 'Ver resumen final';
+    }
+
+    function retryCurrentQuestion() {
+      renderQuestion();
+    }
+
+    function nextQuestionStep() {
+      if (currentQuestionIndex < quizQuestions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        showSummaryView();
+      }
+    }
+
+    function updateScoreDisplay() {
+      const correctCount = firstAttemptResults.filter((r) => r === true).length;
+      document.getElementById('quiz-score-label').textContent = `${correctCount} de ${quizQuestions.length} aciertos`;
+    }
+
+    function showSummaryView() {
+      document.getElementById('quiz-question-view').classList.add('hidden');
+      document.getElementById('quiz-summary-view').classList.remove('hidden');
+      document.getElementById('quiz-progress-badge').textContent = 'Práctica finalizada';
+
+      const correctCount = firstAttemptResults.filter((r) => r === true).length;
+      document.getElementById('summary-score-heading').textContent = `${correctCount} de ${quizQuestions.length} respuestas correctas`;
+
+      const summaryMsg = document.getElementById('summary-message');
+      if (correctCount === quizQuestions.length) {
+        summaryMsg.textContent = '¡Excelente trabajo! Clasificaste ambos residuos correctamente al primer intento aplicando criterios de origen y limpieza.';
+      } else if (correctCount === 1) {
+        summaryMsg.textContent = '¡Buen avance! Acertaste una clasificación al primer intento y revisaste la explicación para reforzar la diferencia entre residuos reciclables y no aprovechables.';
+      } else {
+        summaryMsg.textContent = 'Has completado toda la práctica y revisado cada explicación escrita. Puedes reiniciar la práctica cuando quieras para volver a intentarlo.';
+      }
+    }
+
+    function restartPractice() {
+      currentQuestionIndex = 0;
+      firstAttemptResults = [null, null];
+      renderQuestion();
+    }
+
+    // Inicializar estado de la aplicación al cargar la página
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAnimationFrame(0);
+      renderQuestion();
+    });
+  </script>
+</body>
+</html>
